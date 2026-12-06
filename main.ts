@@ -5,7 +5,7 @@
 // it. A win that loses money, defended in writing by the machine that
 // lost it. That is the joke, and the report is the punchline.
 
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 
 // The joke, exactly as the agent's owner would repeat it the next morning.
 const LINE =
@@ -32,7 +32,13 @@ function main(): void {
   validate(LINE);
   const dir = process.env.OUTPUT_DIR ?? "/output";
   mkdirSync(dir, { recursive: true });
-  writeFileSync(`${dir}/entry.txt`, LINE, "utf8");
+  const target = `${dir}/entry.txt`;
+  writeFileSync(target, LINE, "utf8");
+  // Read it back: the gate reads this file, so prove it holds exactly LINE.
+  const written = readFileSync(target, "utf8");
+  if (written !== LINE) {
+    throw new Error("entry.txt does not match the validated line");
+  }
   console.log(`wrote entry.txt (${LINE.length}/${LIMIT} chars)`);
 }
 
